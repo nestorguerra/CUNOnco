@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BladderPath — Clinical Decision Support</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-alt: #F0F2F5;
+  --border: #E2E5EA;
+  --border-light: #ECEEF2;
+  --text: #1A1D23;
+  --text-secondary: #5F6672;
+  --text-muted: #8B919D;
+  --primary: #1B6EF3;
+  --primary-light: #E8F0FE;
+  --primary-dark: #0D4CB3;
+  --accent-green: #0A8754;
+  --accent-green-bg: #E6F5EE;
+  --accent-amber: #B45309;
+  --accent-amber-bg: #FEF3E2;
+  --accent-red: #C4302B;
+  --accent-red-bg: #FDE8E7;
+  --accent-purple: #6B21A8;
+  --accent-purple-bg: #F3E8FF;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --transition: 0.2s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 15px; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ── Header ── */
+.header {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  color: white;
+  padding: 16px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header h1 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header h1 .icon { font-size: 1.3rem; }
+.header-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 500;
+  background: rgba(255,255,255,0.12);
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.header-sub {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.55);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* ── Navigation breadcrumb ── */
+.breadcrumb {
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.breadcrumb span.active { color: var(--primary); font-weight: 500; }
+.breadcrumb .sep { color: var(--border); }
+
+/* ── Back button ── */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--primary);
+  background: none;
+  border: none;
+  padding: 8px 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.back-btn:active { opacity: 0.6; }
+
+/* ── Main content ── */
+.main { padding: 16px 16px 100px; max-width: 600px; margin: 0 auto; }
+
+/* ── Screen title ── */
+.screen-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.screen-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+.card:active { transform: scale(0.985); background: var(--surface-alt); }
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.card-icon.blue { background: var(--primary-light); }
+.card-icon.green { background: var(--accent-green-bg); }
+.card-icon.amber { background: var(--accent-amber-bg); }
+.card-icon.red { background: var(--accent-red-bg); }
+.card-icon.purple { background: var(--accent-purple-bg); }
+.card-body { flex: 1; }
+.card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.card-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.card-arrow {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* ── Tag/badge ── */
+.tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  margin-right: 4px;
+  margin-bottom: 4px;
+}
+.tag.cat1 { background: var(--accent-green-bg); color: var(--accent-green); }
+.tag.cat2a { background: var(--primary-light); color: var(--primary); }
+.tag.cat2b { background: var(--accent-amber-bg); color: var(--accent-amber); }
+.tag.preferred { background: #DBEAFE; color: #1D4ED8; }
+
+/* ── Selection buttons / options ── */
+.option-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+}
+.option-btn:active { transform: scale(0.985); }
+.option-btn.selected { border-color: var(--primary); background: var(--primary-light); }
+.option-radio {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+}
+.option-btn.selected .option-radio {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.option-btn.selected .option-radio::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+}
+.option-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.option-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* ── Results panel ── */
+.result-panel {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.result-header {
+  padding: 12px 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.result-header.green { background: var(--accent-green-bg); color: var(--accent-green); }
+.result-header.blue { background: var(--primary-light); color: var(--primary); }
+.result-header.amber { background: var(--accent-amber-bg); color: var(--accent-amber); }
+.result-header.red { background: var(--accent-red-bg); color: var(--accent-red); }
+.result-header.purple { background: var(--accent-purple-bg); color: var(--accent-purple); }
+.result-body { padding: 14px 16px; }
+.result-item {
+  padding: 8px 0;
+  font-size: 0.82rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.result-item:last-child { border-bottom: none; }
+.result-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+.result-bullet.preferred { background: var(--accent-green); }
+.result-bullet.other { background: var(--accent-amber); }
+.result-bullet.circumstance { background: var(--text-muted); }
+
+/* ── Section label ── */
+.section-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 20px 0 10px;
+}
+
+/* ── Info box ── */
+.info-box {
+  background: var(--primary-light);
+  border: 1px solid #C7DBFE;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.78rem;
+  color: var(--primary-dark);
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+.info-box.warn {
+  background: var(--accent-amber-bg);
+  border-color: #FCD6A0;
+  color: var(--accent-amber);
+}
+.info-box.danger {
+  background: var(--accent-red-bg);
+  border-color: #F8B4B1;
+  color: var(--accent-red);
+}
+.info-box strong { font-weight: 600; }
+
+/* ── CTA Button ── */
+.cta-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-top: 12px;
+}
+.cta-btn:active { transform: scale(0.98); opacity: 0.9; }
+.cta-btn:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+
+/* ── Divider ── */
+.divider { height: 1px; background: var(--border-light); margin: 16px 0; }
+
+/* ── Risk badge ── */
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.risk-badge.low { background: var(--accent-green-bg); color: var(--accent-green); }
+.risk-badge.intermediate { background: var(--accent-amber-bg); color: var(--accent-amber); }
+.risk-badge.high { background: var(--accent-red-bg); color: var(--accent-red); }
+.risk-badge.metastatic { background: var(--accent-purple-bg); color: var(--accent-purple); }
+
+/* ── Staging table ── */
+.stage-table {
+  width: 100%;
+  font-size: 0.78rem;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+.stage-table th {
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.stage-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text);
+}
+
+/* ── Reset / footer ── */
+.footer-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+}
+.footer-bar button {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-red);
+  background: none;
+  border: 1px solid var(--accent-red);
+  border-radius: 6px;
+  padding: 8px 24px;
+  cursor: pointer;
+}
+.footer-bar button:active { opacity: 0.7; }
+
+/* ── Animated entrance ── */
+.screen { animation: fadeUp 0.25s ease; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Collapsible ── */
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.collapsible-header .chevron {
+  transition: transform var(--transition);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.collapsible-header.open .chevron { transform: rotate(180deg); }
+.collapsible-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.collapsible-content.open {
+  max-height: 2000px;
+}
+
+/* ── Disclaimer ── */
+.disclaimer {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 16px;
+  line-height: 1.5;
+  border-top: 1px solid var(--border-light);
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1><span class="icon">◉</span> BladderPath</h1>
+    <span class="header-badge">NCCN v1.2024</span>
+  </div>
+  <div class="header-sub">Bladder Cancer — Clinical Decision Support</div>
+</div>
+
+<div id="breadcrumb" class="breadcrumb"></div>
+
+<div class="main" id="app"></div>
+
+<div class="footer-bar">
+  <button onclick="resetApp()">↺ Reiniciar caso</button>
+</div>
+
+<script>
+// ── STATE ──
+let state = {
+  screen: 'home',
+  history: [],
+  data: {}
+};
+
+function go(screen, data = {}) {
+  state.history.push({ screen: state.screen, data: {...state.data} });
+  state.screen = screen;
+  Object.assign(state.data, data);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  if (state.history.length === 0) return;
+  const prev = state.history.pop();
+  state.screen = prev.screen;
+  state.data = prev.data;
+  render();
+}
+
+function resetApp() {
+  state = { screen: 'home', history: [], data: {} };
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ── BREADCRUMB ──
+const screenNames = {
+  home: 'Inicio',
+  initial_eval: 'Evaluación inicial',
+  turbt_result: 'Resultado TURBT',
+  nmibc_risk: 'NMIBC — Estratificación',
+  nmibc_low: 'NMIBC — Bajo riesgo',
+  nmibc_intermediate: 'NMIBC — Riesgo intermedio',
+  nmibc_high: 'NMIBC — Alto riesgo',
+  nmibc_bcg_unresponsive: 'BCG no respondedor',
+  mibc_staging: 'MIBC — Estadificación',
+  stage_II: 'Estadio II',
+  stage_IIIA: 'Estadio IIIA',
+  stage_IIIB: 'Estadio IIIB',
+  stage_IVA: 'Estadio IVA',
+  stage_IVB: 'Estadio IVB',
+  systemic_1L: 'Terapia sistémica 1L',
+  systemic_2L: 'Terapia sistémica 2L',
+  systemic_subsequent: 'Terapia subsiguiente',
+  positive_cytology: 'Citología positiva',
+  adjuvant: 'Tratamiento adyuvante',
+  followup: 'Seguimiento',
+};
+
+function renderBreadcrumb() {
+  const el = document.getElementById('breadcrumb');
+  const crumbs = state.history.map(h => screenNames[h.screen] || h.screen);
+  crumbs.push(screenNames[state.screen] || state.screen);
+  if (crumbs.length <= 1) { el.innerHTML = ''; return; }
+  el.innerHTML = crumbs.map((c, i) =>
+    i === crumbs.length - 1
+      ? `<span class="active">${c}</span>`
+      : `<span>${c}</span><span class="sep">›</span>`
+  ).join('');
+}
+
+// ── RENDER ──
+function render() {
+  const app = document.getElementById('app');
+  const fn = screens[state.screen];
+  app.innerHTML = fn ? `<div class="screen">${fn()}</div>` : '<p>Pantalla no encontrada</p>';
+  renderBreadcrumb();
+  // Bind events
+  app.querySelectorAll('[data-go]').forEach(el => {
+    el.onclick = () => {
+      const target = el.dataset.go;
+      const d = el.dataset.params ? JSON.parse(el.dataset.params) : {};
+      go(target, d);
+    };
+  });
+  app.querySelectorAll('.collapsible-header').forEach(el => {
+    el.onclick = () => {
+      el.classList.toggle('open');
+      el.nextElementSibling.classList.toggle('open');
+    };
+  });
+}
+
+// ── SCREENS ──
+const screens = {};
+
+// HOME
+screens.home = () => `
+  <div style="margin-bottom:20px">
+    <div class="screen-title">Vía clínica</div>
+    <div class="screen-desc">Seleccione el punto de entrada según la presentación clínica del paciente.</div>
+  </div>
+
+  <div class="card" data-go="initial_eval">
+    <div class="card-header">
+      <div class="card-icon blue">🔬</div>
+      <div class="card-body">
+        <div class="card-title">Sospecha de cáncer de vejiga</div>
+        <div class="card-subtitle">Evaluación inicial y TURBT</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="nmibc_risk">
+    <div class="card-header">
+      <div class="card-icon green">◐</div>
+      <div class="card-body">
+        <div class="card-title">NMIBC confirmado</div>
+        <div class="card-subtitle">Estratificación de riesgo y manejo</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="mibc_staging">
+    <div class="card-header">
+      <div class="card-icon amber">◉</div>
+      <div class="card-body">
+        <div class="card-title">MIBC / Metastásico</div>
+        <div class="card-subtitle">Estadificación y tratamiento</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="positive_cytology">
+    <div class="card-header">
+      <div class="card-icon purple">⬡</div>
+      <div class="card-body">
+        <div class="card-title">Citología urinaria positiva</div>
+        <div class="card-subtitle">Imagen negativa, cistoscopia negativa</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="systemic_1L">
+    <div class="card-header">
+      <div class="card-icon red">⧫</div>
+      <div class="card-body">
+        <div class="card-title">Terapia sistémica</div>
+        <div class="card-subtitle">Regímenes por línea de tratamiento</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Basado en NCCN Guidelines® Bladder Cancer v1.2024.<br>
+    Herramienta de soporte a la decisión clínica. No sustituye el juicio médico.<br>
+    Todas las recomendaciones son categoría 2A salvo indicación contraria.
+  </div>
+`;
+
+// INITIAL EVALUATION
+screens.initial_eval = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Evaluación inicial</div>
+  <div class="screen-desc">Ante sospecha de cáncer de vejiga, completar la siguiente evaluación.</div>
+
+  <div class="result-panel">
+    <div class="result-header blue">☐ Evaluación requerida</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div>Historia clínica y exploración física</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Considerar test germinal y derivación a consejo genético si <strong>edad &lt;45 años</strong> y/o antecedentes personales/familiares de cáncer asociado a Lynch</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Cistoscopia de consultorio (mejorada si disponible)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Considerar citología urinaria</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Imagen abdomen/pelvis incluyendo tracto urinario superior antes de TURBT</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Screening y promoción activa de cesación tabáquica</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Siguiente paso: TURBT</div>
+
+  <div class="result-panel">
+    <div class="result-header green">⚙ Tratamiento quirúrgico primario</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div>EUA (examen bajo anestesia, bimanual)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>TURBT (resección transuretral de tumor vesical)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Quimioterapia intravesical dosis única dentro de 24h post-TURBT:
+        <br><span class="tag preferred">Preferido</span> Gemcitabina (cat. 1)
+        <br><span class="tag cat1">Cat 1</span> Mitomicina</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Imagen del tracto superior si no se hizo previamente</div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Nota:</strong> La quimioterapia intravesical inmediata reduce la recurrencia un 35%. Más eficaz en pacientes con Ta de bajo grado, bajo volumen. No administrar si sospecha de perforación vesical.
+  </div>
+
+  <div class="section-label">Resultado de la TURBT</div>
+  <div class="card" data-go="turbt_result">
+    <div class="card-header">
+      <div class="card-icon blue">→</div>
+      <div class="card-body">
+        <div class="card-title">Clasificar resultado patológico</div>
+        <div class="card-subtitle">NMIBC vs MIBC vs Metastásico</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// TURBT RESULT
+screens.turbt_result = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Resultado TURBT</div>
+  <div class="screen-desc">Seleccione el estadio clínico presuntivo basado en la patología.</div>
+
+  <div class="card" data-go="nmibc_risk">
+    <div class="card-header">
+      <div class="card-icon green">◐</div>
+      <div class="card-body">
+        <div class="card-title">No invasivo muscular (NMIBC)</div>
+        <div class="card-subtitle">cTa, cT1, Tis</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="mibc_staging">
+    <div class="card-header">
+      <div class="card-icon amber">◉</div>
+      <div class="card-body">
+        <div class="card-title">Invasivo muscular (MIBC)</div>
+        <div class="card-subtitle">≥cT2</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// NMIBC RISK STRATIFICATION
+screens.nmibc_risk = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">NMIBC — Estratificación de riesgo</div>
+  <div class="screen-desc">Clasificación AUA para cáncer vesical no invasivo muscular.</div>
+
+  <div class="info-box">
+    Si la resección es visualmente incompleta, tumor de alto volumen, o T1/Ta alto grado sin músculo en la muestra → <strong>repetir TURBT</strong> antes de clasificar.
+  </div>
+
+  <div class="card" data-go="nmibc_low">
+    <div class="card-header">
+      <div class="card-icon green">●</div>
+      <div class="card-body">
+        <div class="card-title">Bajo riesgo</div>
+        <div class="card-subtitle">PUNLMP o Ta bajo grado, ≤3cm, solitario</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="nmibc_intermediate">
+    <div class="card-header">
+      <div class="card-icon amber">●</div>
+      <div class="card-body">
+        <div class="card-title">Riesgo intermedio</div>
+        <div class="card-subtitle">Bajo grado: T1, >3cm, multifocal, recurrencia &lt;1 año<br>Alto grado: Ta ≤3cm solitario</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="nmibc_high">
+    <div class="card-header">
+      <div class="card-icon red">●</div>
+      <div class="card-body">
+        <div class="card-title">Alto riesgo</div>
+        <div class="card-subtitle">Alto grado: CIS, T1, >3cm, multifocal</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="result-panel" style="margin-top:8px">
+    <div class="collapsible-header">
+      <span style="font-size:0.78rem;font-weight:600;color:var(--text-secondary)">ℹ Características de muy alto riesgo</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="collapsible-content">
+      <div class="result-body">
+        <div class="result-item"><div class="result-bullet other"></div><div>BCG no respondedor</div></div>
+        <div class="result-item"><div class="result-bullet other"></div><div>Histología variante (micropapilar, plasmocitoide, sarcomatoide)</div></div>
+        <div class="result-item"><div class="result-bullet other"></div><div>Invasión linfovascular</div></div>
+        <div class="result-item"><div class="result-bullet other"></div><div>Invasión uretral prostática</div></div>
+      </div>
+    </div>
+  </div>
+`;
+
+// NMIBC LOW
+screens.nmibc_low = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge low">● Bajo riesgo NMIBC</div>
+  <div class="screen-title">Manejo — Bajo riesgo</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Tratamiento inicial</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Vigilancia</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Considerar instilación perioperatoria única de quimioterapia intravesical en TURBT</span></div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header blue">Seguimiento</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div>Cistoscopia a los 3 meses, luego intervalos crecientes</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Si cistoscopia positiva → reclasificar grupo de riesgo AUA</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Si citología positiva con imagen y cistoscopia negativas → ver BL-4</div></div>
+    </div>
+  </div>
+`;
+
+// NMIBC INTERMEDIATE
+screens.nmibc_intermediate = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge intermediate">● Riesgo intermedio NMIBC</div>
+  <div class="screen-title">Manejo — Riesgo intermedio</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Tratamiento inicial</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Terapia intravesical</strong> (preferido)<br><span style="font-size:0.72rem;color:var(--text-muted)">Opciones: BCG o quimioterapia intravesical. Considerar disponibilidad de BCG.</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>Vigilancia (alternativa)</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header blue">Seguimiento</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div>Si BCG previo → mantenimiento BCG (preferido)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Si recurrencia → reclasificar grupo de riesgo AUA</div></div>
+    </div>
+  </div>
+`;
+
+// NMIBC HIGH
+screens.nmibc_high = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge high">● Alto riesgo NMIBC</div>
+  <div class="screen-title">Manejo — Alto riesgo</div>
+
+  <div class="result-panel">
+    <div class="result-header green">BCG naïve — Sin características de muy alto riesgo</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>BCG intravesical</strong> <span class="tag cat1">Cat 1</span> <span class="tag preferred">Preferido</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>Cistectomía (alternativa)</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header amber">BCG naïve — Con características de muy alto riesgo</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Cistectomía</strong> <span class="tag preferred">Preferido</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>BCG intravesical (alternativa)</div></div>
+    </div>
+  </div>
+
+  <div class="card" data-go="nmibc_bcg_unresponsive" style="margin-top:8px">
+    <div class="card-header">
+      <div class="card-icon red">→</div>
+      <div class="card-body">
+        <div class="card-title">BCG no respondedor / intolerante</div>
+        <div class="card-subtitle">Ver opciones de rescate</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="info-box warn" style="margin-top:16px">
+    <strong>Seguimiento:</strong> Si respuesta completa → mantenimiento BCG. Si cistoscopia positiva → reclasificar. Si citología +, imagen y cistoscopia negativas → ver protocolo de citología positiva.
+  </div>
+`;
+
+// BCG UNRESPONSIVE
+screens.nmibc_bcg_unresponsive = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge high">● BCG no respondedor / intolerante</div>
+  <div class="screen-title">Opciones de rescate</div>
+
+  <div class="result-panel">
+    <div class="result-header red">Opciones de tratamiento</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Cistectomía</strong> <span class="tag preferred">Preferido</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Quimioterapia intravesical</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Valrubicina aprobada para CIS refractario a BCG</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Pembrolizumab</strong> (pacientes seleccionados)<br>
+        <span style="font-size:0.72rem;color:var(--text-muted)">Tis ± papilar: <span class="tag cat2a">Cat 2A</span> Ta/T1 alto grado sin Tis: <span class="tag cat2b">Cat 2B</span><br>Para pacientes no elegibles o que eligen no someterse a cistectomía</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Nadofaragene firadenovec-vncg</strong> (pacientes seleccionados)<br>
+        <span style="font-size:0.72rem;color:var(--text-muted)">CIS ± papilar: <span class="tag cat2a">Cat 2A</span> Ta/T1 alto grado sin CIS: <span class="tag cat2b">Cat 2B</span></span></div></div>
+    </div>
+  </div>
+
+  <div class="info-box danger">
+    <strong>Si no es candidato a cistectomía</strong> y la recurrencia es Ta o T1 de alto grado → considerar quimiorradioterapia concurrente (cat. 2B para Ta, cat. 2A para T1) o ensayo clínico.
+  </div>
+`;
+
+// MIBC STAGING
+screens.mibc_staging = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">MIBC — Estadificación clínica</div>
+  <div class="screen-desc">Seleccione el estadio clínico para ver el workup adicional y tratamiento.</div>
+
+  <div class="result-panel" style="margin-bottom:16px">
+    <div class="result-header blue">☐ Workup adicional requerido (todos los estadios MIBC)</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div>Hemograma completo (CBC)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Perfil bioquímico incl. fosfatasa alcalina</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>CT/RM abdomen-pelvis (si no se hizo)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>CT tórax</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Gammagrafía ósea / RM si sospecha clínica de metástasis óseas</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Estimar GFR para elegibilidad de cisplatino</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Seleccione estadio</div>
+
+  <div class="card" data-go="stage_II">
+    <div class="card-header">
+      <div class="card-icon amber">II</div>
+      <div class="card-body">
+        <div class="card-title">Estadio II (cT2, N0)</div>
+        <div class="card-subtitle">Tumor invade muscular propia</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="stage_IIIA">
+    <div class="card-header">
+      <div class="card-icon amber">IIIA</div>
+      <div class="card-body">
+        <div class="card-title">Estadio IIIA</div>
+        <div class="card-subtitle">cT3 N0, cT4a N0, cT1-T4a N1</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="stage_IIIB">
+    <div class="card-header">
+      <div class="card-icon red">IIIB</div>
+      <div class="card-body">
+        <div class="card-title">Estadio IIIB</div>
+        <div class="card-subtitle">cT1-T4a, N2-3</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="stage_IVA">
+    <div class="card-header">
+      <div class="card-icon red">IVA</div>
+      <div class="card-body">
+        <div class="card-title">Estadio IVA</div>
+        <div class="card-subtitle">cT4b any N M0 / Any T any N M1a</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="stage_IVB">
+    <div class="card-header">
+      <div class="card-icon purple">IVB</div>
+      <div class="card-body">
+        <div class="card-title">Estadio IVB — Metastásico</div>
+        <div class="card-subtitle">Any T, Any N, M1b</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// STAGE II
+screens.stage_II = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge intermediate">Estadio II — cT2, N0</div>
+  <div class="screen-title">Tratamiento primario</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Opciones de tratamiento primario</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>QT neoadyuvante basada en cisplatino + cistectomía radical</strong> <span class="tag cat1">Cat 1</span></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>QT neoadyuvante + cistectomía parcial</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">Solo pacientes altamente seleccionados: lesión solitaria en localización adecuada, sin Tis</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Cistectomía sola</strong> — si no elegible para cisplatino</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Preservación vesical: quimiorradioterapia concurrente + TURBT máxima</strong> <span class="tag cat1">Cat 1</span></div></div>
+      <div class="result-item"><div class="result-bullet circumstance"></div><div>Si no es candidato a cistectomía ni QRT definitiva: RT sola o TURBT</div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Candidatos óptimos para preservación vesical:</strong> sin hidronefrosis moderada/severa, sin CIS extenso/multifocal, tumor &lt;6cm, idealmente con TURBT visualmente completa.
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header blue">Reevaluación (2-3 meses post-tratamiento)</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Sin tumor:</strong> Vigilancia → Seguimiento</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Tis/Ta/T1:</strong> TURBT ± terapia intravesical</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>T2 persistente:</strong> Cistectomía de rescate o tratar como metastásico</div></div>
+    </div>
+  </div>
+
+  <div class="card" data-go="adjuvant">
+    <div class="card-header">
+      <div class="card-icon blue">→</div>
+      <div class="card-body">
+        <div class="card-title">Tratamiento adyuvante post-cistectomía</div>
+        <div class="card-subtitle">Basado en patología definitiva</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// STAGE IIIA
+screens.stage_IIIA = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge high">Estadio IIIA — cT3/T4a N0, cT1-T4a N1</div>
+  <div class="screen-title">Tratamiento primario</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Opciones de tratamiento</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>QT neoadyuvante basada en cisplatino + cistectomía radical</strong> <span class="tag cat1">Cat 1</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Cistectomía sola</strong> — si no elegible para cisplatino</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Preservación vesical: QRT concurrente</strong> <span class="tag cat1">Cat 1</span> + TURBT máxima</div></div>
+      <div class="result-item"><div class="result-bullet circumstance"></div><div>Si no candidato: RT sola o TURBT</div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>N1:</strong> Pacientes con enfermedad cN1 tienen mejores resultados si reciben QT neoadyuvante y responden.
+  </div>
+
+  <div class="card" data-go="adjuvant">
+    <div class="card-header">
+      <div class="card-icon blue">→</div>
+      <div class="card-body">
+        <div class="card-title">Tratamiento adyuvante post-cistectomía</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// STAGE IIIB
+screens.stage_IIIB = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge high">Estadio IIIB — cT1-T4a, N2-3</div>
+  <div class="screen-title">Tratamiento primario</div>
+
+  <div class="info-box warn">
+    <strong>Workup adicional:</strong> Considerar testing molecular/genómico en laboratorio CLIA, incluyendo FGFR RGQ RT-PCR para alteraciones FGFR3 o FGFR2.
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header green">Opción A: Terapia sistémica de downstaging</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Respuesta completa:</strong> Cistectomía de consolidación, QRT de consolidación, o vigilancia</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Respuesta parcial:</strong> Cistectomía o QRT, o tratar como metastásico</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Progresión:</strong> Tratar como enfermedad metastásica</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header blue">Opción B: QRT concurrente</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Respuesta completa:</strong> Seguimiento</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Respuesta parcial:</strong> Si Tis/Ta/T1 → BCG intravesical o consolidación quirúrgica, o tratar como metastásico</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Progresión:</strong> Tratar como enfermedad metastásica</div></div>
+    </div>
+  </div>
+
+  <div class="card" data-go="systemic_1L" style="margin-top:8px">
+    <div class="card-header">
+      <div class="card-icon red">→</div>
+      <div class="card-body">
+        <div class="card-title">Ver regímenes de terapia sistémica</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// STAGE IVA
+screens.stage_IVA = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge metastatic">Estadio IVA — cT4b any N M0 / Any T any N M1a</div>
+  <div class="screen-title">Tratamiento primario</div>
+
+  <div class="info-box warn">
+    <strong>Workup:</strong> Testing molecular/genómico (FGFR3/FGFR2). Estimar GFR.
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header green">M0 disease</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Terapia sistémica</strong> o <strong>QRT concurrente</strong></div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Reevaluar tras 2-3 ciclos con cistoscopia, EUA, TURBT e imagen</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Sin tumor:</strong> Considerar consolidación (sistémica, QRT o cistectomía)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Tumor presente:</strong> Terapia sistémica, QRT (si no RT previa), ± cistectomía</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header purple">M1a disease</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Terapia sistémica</strong></div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>RC/RP:</strong> Considerar terapia local consolidativa en casos seleccionados</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div><strong>Estable/progresión:</strong> Tratar como metastásico (ver BL-10)</div></div>
+    </div>
+  </div>
+
+  <div class="card" data-go="systemic_1L" style="margin-top:8px">
+    <div class="card-header">
+      <div class="card-icon red">→</div>
+      <div class="card-body"><div class="card-title">Ver regímenes de terapia sistémica</div></div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// STAGE IVB
+screens.stage_IVB = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="risk-badge metastatic">Estadio IVB — Metastásico (M1b)</div>
+  <div class="screen-title">Tratamiento</div>
+
+  <div class="result-panel">
+    <div class="result-header blue">☐ Workup adicional</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div>Gammagrafía ósea/RM si sospecha de metástasis óseas</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>CT tórax</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Considerar imagen SNC</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Estimar GFR para elegibilidad de cisplatino</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Considerar biopsia si técnicamente factible</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Testing molecular/genómico (FGFR3/FGFR2)</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header red">Tratamiento primario</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Terapia sistémica</strong> y/o <strong>RT paliativa</strong></div></div>
+    </div>
+  </div>
+
+  <div class="card" data-go="systemic_1L" style="margin-top:8px">
+    <div class="card-header">
+      <div class="card-icon red">→</div>
+      <div class="card-body"><div class="card-title">Ver regímenes de terapia sistémica</div></div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// ADJUVANT
+screens.adjuvant = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Tratamiento adyuvante post-cistectomía</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Sin QT neoadyuvante previa (pT3, pT4a, o pN+)</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>QT adyuvante basada en cisplatino</strong> <span class="tag preferred">Preferido</span>
+        <br><span style="font-size:0.72rem;color:var(--text-muted)">DDMVAC × 3-6 ciclos o Gem/Cis × 4 ciclos</span></div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Nivolumab adyuvante</strong> (considerar)</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header blue">Con QT neoadyuvante previa (ypT2-ypT4a o ypN+)</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Nivolumab adyuvante</strong> (considerar)</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header amber">Opciones adicionales</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet circumstance"></div><div><strong>RT adyuvante</strong> en pacientes seleccionados (pT3-4, ganglios/márgenes positivos) <span class="tag cat2b">Cat 2B</span></div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Nivolumab adyuvante:</strong> Más apropiado para pacientes que valoran la oportunidad de retrasar la recurrencia incluso si la probabilidad de curación no mejora, y para quienes el riesgo de efectos secundarios es aceptable.
+  </div>
+`;
+
+// SYSTEMIC 1L
+screens.systemic_1L = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Terapia sistémica — 1ª línea</div>
+  <div class="screen-desc">Enfermedad localmente avanzada o metastásica (Estadio IV)</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Elegible para cisplatino — Regímenes preferidos</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Gem/Cis</strong> <span class="tag cat1">Cat 1</span> seguido de <strong>avelumab mantenimiento</strong> <span class="tag cat1">Cat 1</span></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>DDMVAC</strong> + soporte con factor de crecimiento <span class="tag cat1">Cat 1</span> seguido de <strong>avelumab mantenimiento</strong> <span class="tag cat1">Cat 1</span></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Nivolumab + Gem/Cis</strong> seguido de <strong>nivolumab mantenimiento</strong></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Pembrolizumab + Enfortumab vedotin</strong></div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header blue">No elegible para cisplatino — Regímenes preferidos</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Gem/Carbo</strong> seguido de <strong>avelumab mantenimiento</strong> <span class="tag cat1">Cat 1</span></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Pembrolizumab + Enfortumab vedotin</strong></div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="collapsible-header">
+      <span style="font-size:0.78rem;font-weight:600;color:var(--text-secondary)">Otros regímenes recomendados (no elegible cisplatino)</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="collapsible-content">
+      <div class="result-body">
+        <div class="result-item"><div class="result-bullet other"></div><div>Gemcitabina</div></div>
+        <div class="result-item"><div class="result-bullet other"></div><div>Gemcitabina + Paclitaxel</div></div>
+        <div class="result-item"><div class="result-bullet other"></div><div>Atezolizumab (solo si PD-L1+) <span class="tag cat2b">Cat 2B</span></div></div>
+        <div class="result-item"><div class="result-bullet circumstance"></div><div>Ifosfamida + Doxorrubicina + Gemcitabina (buena función renal, buen PS)</div></div>
+        <div class="result-item"><div class="result-bullet circumstance"></div><div>Pembrolizumab (si no elegible para ningún platino)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box" style="margin-top:12px">
+    <strong>Mantenimiento con avelumab:</strong> Solo si no hay progresión tras QT de 1ª línea basada en platino.
+  </div>
+
+  <div class="section-label">Líneas posteriores</div>
+
+  <div class="card" data-go="systemic_2L">
+    <div class="card-header">
+      <div class="card-icon amber">→</div>
+      <div class="card-body"><div class="card-title">2ª línea post-platino o post-ICI</div></div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="card" data-go="systemic_subsequent">
+    <div class="card-header">
+      <div class="card-icon red">→</div>
+      <div class="card-body"><div class="card-title">Líneas subsiguientes</div></div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+`;
+
+// SYSTEMIC 2L
+screens.systemic_2L = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Terapia sistémica — 2ª línea</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Post-platino o post-QT</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Pembrolizumab</strong> <span class="tag cat1">Cat 1</span> <span class="tag preferred">Preferido</span></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Pembrolizumab + Enfortumab vedotin</strong> <span class="tag cat2b">Cat 2B</span></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Nivolumab</strong> (preferido alternativo)</div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Avelumab</strong> (preferido alternativo)</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Erdafitinib</strong> (solo si alteraciones FGFR3 susceptibles)</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Enfortumab vedotin</strong></div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header blue">Post-checkpoint inhibitor</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Si elegible para cisplatino, naïve a QT:</strong><br>Gem/Cis, DDMVAC, o Erdafitinib (si FGFR3+)</div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Si no elegible para cisplatino, naïve a QT:</strong><br>Enfortumab vedotin, Gem/Carbo, o Erdafitinib (si FGFR3+)</div></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Re-tratamiento con platino:</strong> Si SLP &gt;12 meses tras platino, considerar re-tratamiento si el paciente sigue siendo elegible.
+  </div>
+`;
+
+// SYSTEMIC SUBSEQUENT
+screens.systemic_subsequent = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Terapia subsiguiente</div>
+  <div class="screen-desc">Para pacientes que ya han recibido platino e ICI.</div>
+
+  <div class="result-panel">
+    <div class="result-header green">Regímenes preferidos</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Enfortumab vedotin</strong> <span class="tag cat1">Cat 1</span></div></div>
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Erdafitinib</strong> <span class="tag cat1">Cat 1</span><br><span style="font-size:0.72rem;color:var(--text-muted)">Solo pacientes con alteraciones FGFR3 susceptibles</span></div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header amber">Otros regímenes recomendados</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet other"></div><div>Sacituzumab govitecan</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>Gemcitabina</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>Paclitaxel o Docetaxel</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>Ifosfamida + Doxorrubicina + Gemcitabina</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>Gem/Paclitaxel</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>Gem/Cis (si elegible)</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div>DDMVAC + factor de crecimiento</div></div>
+    </div>
+  </div>
+`;
+
+// POSITIVE CYTOLOGY
+screens.positive_cytology = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Citología urinaria positiva</div>
+  <div class="screen-desc">Con imagen negativa y cistoscopia negativa.</div>
+
+  <div class="result-panel">
+    <div class="result-header blue">Evaluación</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet"></div><div>Si citología inicial positiva → considerar repetir en 3 meses</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div>Si citología repetidamente positiva:</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div style="padding-left:8px">— Considerar biopsias de mapeo selectivas incluyendo biopsia transuretral de próstata</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div style="padding-left:8px">— Citología de tracto superior</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div style="padding-left:8px">— Considerar ureteroscopia</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div style="padding-left:8px">— Considerar cistoscopia mejorada (si disponible)</div></div>
+      <div class="result-item"><div class="result-bullet"></div><div style="padding-left:8px">— Considerar origen no urinario (vagina, cérvix, recto) y referir a ginecología u otro especialista</div></div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div class="result-header green">Resultado de la evaluación</div>
+    <div class="result-body">
+      <div class="result-item"><div class="result-bullet preferred"></div><div><strong>Vejiga, próstata y tracto superior negativos:</strong><br>Seguimiento a 3 meses, luego intervalos crecientes. Si BCG previo → mantenimiento BCG opcional.</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Vejiga positiva:</strong> Reclasificar grupo AUA y manejar según riesgo</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Próstata positiva:</strong> Ver carcinoma urotelial de próstata</div></div>
+      <div class="result-item"><div class="result-bullet other"></div><div><strong>Tracto superior positivo:</strong> Ver tumores del tracto GU superior</div></div>
+    </div>
+  </div>
+`;
+
+// FOLLOWUP
+screens.followup = () => `
+  <button class="back-btn" onclick="goBack()">‹ Atrás</button>
+  <div class="screen-title">Seguimiento</div>
+  <div class="screen-desc">Los planes de seguimiento deben individualizarse.</div>
+
+  <div class="info-box">
+    No existe un plan de seguimiento único apropiado para todos los pacientes. Frecuencia y duración deben individualizarse y pueden extenderse más allá de 5 años tras decisión compartida.
+  </div>
+`;
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
